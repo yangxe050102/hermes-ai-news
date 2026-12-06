@@ -46,8 +46,11 @@ class Translator:
                 continue
             cached = self._cache.get(util.url_hash(it.url))
             if cached:
-                it.zh_title = cached.get("title")
-                it.zh_summary = cached.get("summary")
+                cand = (cached.get("title") or "").strip()
+                # 模型偶尔把英文标题原样返回并存进缓存，别把这种「假翻译」当命中
+                if cand and cand != it.title.strip():
+                    it.zh_title = cand
+                    it.zh_summary = cached.get("summary")
             if not it.zh_title:
                 todo.append(it)
         if not todo:
